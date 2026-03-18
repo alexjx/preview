@@ -37,7 +37,7 @@ var directoryTemplate = template.Must(template.New("directory").Parse(`<!doctype
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark">
   <title>{{if .Path}}{{.Path}}{{else}}/{{end}}</title>
   <style>{{.CSS}}</style>
 </head>
@@ -90,7 +90,7 @@ var markdownTemplate = template.Must(template.New("markdown").Parse(`<!doctype h
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark">
   <title>{{.Title}}</title>
   <style>{{.CSS}}</style>
 </head>
@@ -112,58 +112,65 @@ var markdownTemplate = template.Must(template.New("markdown").Parse(`<!doctype h
 
 const directoryCSS = `
 :root {
-  color-scheme: light;
-  --bg: #eef2ff;
-  --bg2: #f8fafc;
-  --panel: rgba(255, 255, 255, 0.78);
-  --panel-strong: #ffffff;
-  --text: #0f172a;
-  --muted: #64748b;
-  --line: rgba(148, 163, 184, 0.24);
-  --accent: #2563eb;
-  --accent-soft: rgba(37, 99, 235, 0.10);
-  --shadow: 0 24px 80px rgba(15, 23, 42, 0.10);
+  color-scheme: dark;
+  --bg: #08111f;
+  --bg2: #0f172a;
+  --panel: rgba(15, 23, 42, 0.84);
+  --panel-strong: rgba(17, 24, 39, 0.96);
+  --text: #e2e8f0;
+  --muted: #8ea0b8;
+  --line: rgba(148, 163, 184, 0.18);
+  --accent: #7dd3fc;
+  --accent-2: #34d399;
+  --accent-soft: rgba(125, 211, 252, 0.10);
+  --shadow: 0 30px 90px rgba(2, 6, 23, 0.48);
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
 body.shell {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "IBM Plex Sans", "Noto Sans", "SF Pro Text", "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
   color: var(--text);
   background:
-    radial-gradient(circle at top left, rgba(37, 99, 235, 0.18), transparent 34%),
-    radial-gradient(circle at top right, rgba(14, 165, 233, 0.12), transparent 28%),
+    radial-gradient(circle at top left, rgba(52, 211, 153, 0.14), transparent 30%),
+    radial-gradient(circle at top right, rgba(125, 211, 252, 0.14), transparent 34%),
     linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
 }
 .frame, .markdown-frame {
-  width: min(1120px, calc(100% - 32px));
+  width: min(1080px, calc(100% - 28px));
   margin: 0 auto;
-  padding: 32px 0 48px;
+  padding: 26px 0 40px;
 }
 .hero, .markdown-hero {
   display: flex;
-  align-items: end;
+  align-items: start;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 24px;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
 }
 .eyebrow {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   text-transform: uppercase;
-  letter-spacing: .16em;
-  color: var(--accent);
-  font-size: 12px;
+  letter-spacing: .18em;
+  color: var(--accent-2);
+  font-size: 11px;
   font-weight: 700;
 }
 h1 {
   margin: 0;
-  font-size: clamp(28px, 4vw, 44px);
-  line-height: 1.08;
-  letter-spacing: -0.04em;
+  font-size: clamp(24px, 3vw, 36px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  font-weight: 650;
 }
 .crumbs, .source {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 12px;
 }
 .crumbs a, .parent a, .back {
   color: var(--accent);
@@ -173,29 +180,28 @@ h1 {
   text-decoration: underline;
 }
 .parent {
-  margin: 0 0 16px;
+  margin: 0 0 14px;
 }
 .table {
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: 20px;
   background: var(--panel);
   box-shadow: var(--shadow);
-  backdrop-filter: blur(16px);
 }
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 120px 180px;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 104px 160px;
+  gap: 12px;
   align-items: center;
-  padding: 14px 18px;
+  padding: 11px 16px;
   text-decoration: none;
   color: inherit;
 }
 .row.head {
-  background: rgba(255,255,255,0.70);
+  background: rgba(255, 255, 255, 0.03);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: .08em;
 }
@@ -206,12 +212,12 @@ h1 {
   background: var(--accent-soft);
 }
 .name { font-weight: 600; }
-.size, .time { color: var(--muted); font-size: 14px; }
+.size, .time { color: var(--muted); font-size: 12px; }
 .empty {
   border: 1px dashed var(--line);
-  border-radius: 22px;
-  background: rgba(255,255,255,0.6);
-  padding: 28px;
+  border-radius: 20px;
+  background: rgba(15, 23, 42, 0.64);
+  padding: 24px;
   color: var(--muted);
 }
 @media (max-width: 760px) {
@@ -223,58 +229,68 @@ h1 {
 
 var markdownCSS = directoryCSS + `
 .markdown-shell .markdown-frame {
-  width: min(960px, calc(100% - 24px));
+  width: min(1200px, calc(100% - 28px));
+}
+.markdown-shell .markdown-hero,
+.markdown-shell .markdown-card {
+  width: min(94ch, 100%);
+  margin-left: auto;
+  margin-right: auto;
+}
+.markdown-shell .markdown-hero {
+  margin-bottom: 18px;
 }
 .markdown-card {
-  border: 1px solid var(--line);
-  border-radius: 28px;
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(18px);
-  padding: 34px 34px 40px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
 }
 .markdown-content {
-  max-width: 72ch;
-  margin: 0 auto;
-  line-height: 1.82;
-  font-size: 16px;
+  max-width: none;
+  margin: 0;
+  line-height: 1.76;
+  font-size: 15px;
+  color: #dbe4f0;
 }
 .markdown-content h1,
 .markdown-content h2,
 .markdown-content h3,
 .markdown-content h4 {
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-  margin: 1.4em 0 0.6em;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  margin: 1.3em 0 0.55em;
 }
-.markdown-content h1 { font-size: clamp(2rem, 4vw, 3rem); }
-.markdown-content h2 { font-size: 1.6rem; }
-.markdown-content h3 { font-size: 1.25rem; }
+.markdown-content h1 { font-size: clamp(1.75rem, 3vw, 2.4rem); }
+.markdown-content h2 { font-size: 1.35rem; }
+.markdown-content h3 { font-size: 1.08rem; }
+.markdown-content h4 { font-size: 0.98rem; }
 .markdown-content p, .markdown-content ul, .markdown-content ol, .markdown-content blockquote, .markdown-content pre, .markdown-content table {
-  margin: 0 0 1.1em;
+  margin: 0 0 1em;
 }
 .markdown-content a { color: var(--accent); }
 .markdown-content blockquote {
-  border-left: 4px solid rgba(37, 99, 235, 0.35);
-  background: rgba(37, 99, 235, 0.06);
-  padding: 14px 18px;
-  border-radius: 16px;
-  color: #334155;
+  border-left: 3px solid rgba(125, 211, 252, 0.4);
+  background: rgba(125, 211, 252, 0.06);
+  padding: 12px 16px;
+  border-radius: 14px;
+  color: #b7c5d8;
 }
 .markdown-content code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-  font-size: 0.95em;
-  background: rgba(15, 23, 42, 0.05);
+  font-family: "IBM Plex Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 0.92em;
+  background: rgba(148, 163, 184, 0.12);
   border-radius: 8px;
   padding: 0.15em 0.36em;
 }
 .markdown-content pre {
   overflow: auto;
-  padding: 18px 20px;
-  border-radius: 20px;
-  background: #0f172a;
-  color: #e2e8f0;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: #020617;
+  color: #dbe4f0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
 }
 .markdown-content pre code {
   background: transparent;
@@ -285,24 +301,24 @@ var markdownCSS = directoryCSS + `
   width: 100%;
   border-collapse: collapse;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 16px;
 }
 .markdown-content th, .markdown-content td {
   border: 1px solid var(--line);
-  padding: 12px 14px;
+  padding: 10px 12px;
   text-align: left;
 }
 .markdown-content th {
-  background: rgba(37, 99, 235, 0.08);
+  background: rgba(125, 211, 252, 0.08);
 }
 .markdown-content hr {
   border: 0;
   border-top: 1px solid var(--line);
-  margin: 1.6em 0;
+  margin: 1.4em 0;
 }
 .markdown-content img {
   max-width: 100%;
-  border-radius: 18px;
+  border-radius: 16px;
 }
 `
 
