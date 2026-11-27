@@ -73,7 +73,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	case fsview.KindHTML:
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_, _ = w.Write(data)
+		_, _ = w.Write(web.WithMermaid(data))
 		return
 	case fsview.KindText:
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")

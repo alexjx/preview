@@ -53,7 +53,7 @@ make build
 - `.md`
 - `.markdown`
 
-Markdown 会被渲染成一个更适合阅读的页面。
+Markdown 会被渲染成一个更适合阅读的页面。使用 `mermaid` 代码围栏的代码块会显示为 Mermaid 图表。
 
 ### 文本
 
@@ -73,7 +73,9 @@ Markdown 会被渲染成一个更适合阅读的页面。
 - `.html`
 - `.htm`
 
-浏览器会直接渲染这些文件。
+浏览器会直接渲染这些文件。用 `<pre class="mermaid">` 或 `<div class="mermaid">` 标记的图表也会自动渲染。
+
+预览工具内置 Mermaid 12.3.0，局域网和离线预览无需加载 CDN。Mermaid 的许可证见 [mermaid-LICENSE.txt](internal/web/assets/mermaid-LICENSE.txt)。
 
 ### 图片
 

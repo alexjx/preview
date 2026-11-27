@@ -9,6 +9,7 @@ import (
 	"preview/internal/fsview"
 	"preview/internal/preview"
 	"preview/internal/web"
+	"preview/internal/web/assets"
 )
 
 type Server struct {
@@ -28,6 +29,7 @@ func New(root string) http.Handler {
 }
 
 func (s *Server) routes() {
+	s.mux.Handle("/_preview/", http.StripPrefix("/_preview/", assets.Handler()))
 	s.mux.Handle("/preview/", s.preview)
 	s.mux.HandleFunc("/browse/", s.handleBrowse)
 	s.mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
@@ -84,4 +86,3 @@ func formatSize(n int64) string {
 func trimFloat(v float64) string {
 	return strings.TrimSuffix(strconv.FormatFloat(v, 'f', 1, 64), ".0")
 }
-

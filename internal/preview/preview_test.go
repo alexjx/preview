@@ -31,7 +31,8 @@ func TestTextServedAsPlainText(t *testing.T) {
 
 func TestHTMLServedAsHTML(t *testing.T) {
 	root := t.TempDir()
-	mustWrite(t, filepath.Join(root, "page.html"), "<h1>ok</h1>")
+	const source = `<!-- <pre class="mermaid">example</pre> --><h1>ok</h1>`
+	mustWrite(t, filepath.Join(root, "page.html"), source)
 
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodGet, "/preview/page.html", nil)
@@ -40,7 +41,7 @@ func TestHTMLServedAsHTML(t *testing.T) {
 	if ct := rec.Header().Get("Content-Type"); !strings.HasPrefix(ct, "text/html") {
 		t.Fatalf("unexpected content type: %q", ct)
 	}
-	if got := rec.Body.String(); !strings.Contains(got, "<h1>ok</h1>") {
+	if got := rec.Body.String(); got != source {
 		t.Fatalf("unexpected body: %q", got)
 	}
 }
@@ -98,6 +99,54 @@ func TestMarkdownRendersStyledHTML(t *testing.T) {
 	}
 	if !strings.Contains(out, "<h1") {
 		t.Fatalf("expected rendered markdown content: %s", out)
+	}
+	if strings.Contains(out, "/_preview/mermaid-preview.js") {
+		t.Fatal("ordinary Markdown should not load the Mermaid renderer")
+	}
+}
+
+func TestMermaidPreviewLoadsRenderer(t *testing.T) {
+	const renderer = `<script defer src="/_preview/mermaid-preview.js"></script>`
+	for _, tt := range []struct {
+		name, source, want string
+	}{
+		{
+			name:   "diagram.md",
+			source: "# Diagram\n\n```mermaid\nflowchart LR\nA --> B\n```",
+			want:   `<pre><code class="language-mermaid">flowchart LR`,
+		},
+		{
+			name: "diagram.html",
+			source: `<!doctype html><body><img src="image.png"><PRE class="chart mermaid">flowchart LR
+A --> B</PRE></BODY>`,
+			want: `<img src="image.png"><PRE class="chart mermaid">`,
+		},
+		{
+			name: "fragment.htm",
+			source: `<div class=mermaid>flowchart LR
+A --> B</div>`,
+			want: `<div class=mermaid>`,
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			root := t.TempDir()
+			mustWrite(t, filepath.Join(root, tt.name), tt.source)
+
+			rec := httptest.NewRecorder()
+			req := httptest.NewRequest(http.MethodGet, "/preview/"+tt.name, nil)
+			New(root).ServeHTTP(rec, req)
+
+			out := rec.Body.String()
+			if !strings.Contains(out, tt.want) {
+				t.Fatalf("missing diagram source %q", tt.want)
+			}
+			if strings.Count(out, renderer) != 1 {
+				t.Fatal("expected one local Mermaid renderer script")
+			}
+			if bodyEnd := strings.Index(strings.ToLower(out), "</body>"); bodyEnd >= 0 && strings.Index(out, renderer) > bodyEnd {
+				t.Fatal("expected renderer script inside the body")
+			}
+		})
 	}
 }
 

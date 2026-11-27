@@ -106,6 +106,7 @@ var markdownTemplate = template.Must(template.New("markdown").Parse(`<!doctype h
       <section class="markdown-content">{{.Content}}</section>
     </article>
   </main>
+  {{.Mermaid}}
 </body>
 </html>
 `))
@@ -297,6 +298,11 @@ var markdownCSS = directoryCSS + `
   padding: 0;
   color: inherit;
 }
+.markdown-content .preview-mermaid {
+  overflow-x: auto;
+  margin: 0 0 1em;
+  white-space: normal;
+}
 .markdown-content table {
   width: 100%;
   border-collapse: collapse;
@@ -336,11 +342,17 @@ func RenderMarkdown(w io.Writer, page MarkdownPage) error {
 	if strings.TrimSpace(page.Title) == "" {
 		page.Title = "Markdown"
 	}
+	var mermaid template.HTML
+	if mermaidScriptOffset([]byte(page.Content)) >= 0 {
+		mermaid = mermaidScript
+	}
 	return markdownTemplate.Execute(w, struct {
 		MarkdownPage
-		CSS template.CSS
+		CSS     template.CSS
+		Mermaid template.HTML
 	}{
 		MarkdownPage: page,
 		CSS:          template.CSS(markdownCSS),
+		Mermaid:      mermaid,
 	})
 }
